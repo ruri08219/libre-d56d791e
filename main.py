@@ -1,4 +1,5 @@
 import os
+import sys
 
 TEXT = """Lavender Table — Libre-inspired (30 g spray)
 
@@ -31,12 +32,25 @@ def normalize(text):
     return "\n".join(lines) + "\n"
 
 
+def verify_written(path, expected):
+    """Read the entry back and confirm it round-trips byte-for-byte."""
+    with open(path, encoding="utf-8") as f:
+        actual = f.read()
+    if actual != expected:
+        raise SystemExit("verify: written entry does not match expected text")
+    check_gate(actual.rstrip("\n"))
+
+
 def main():
     entry = normalize(TEXT)
     check_gate(entry.rstrip("\n"))
+    if "--check" in sys.argv[1:]:
+        print(f"check ok: {len(entry.rstrip(chr(10)))} chars, gate 1-800")
+        return
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(entry)
+    verify_written("/output/entry.txt", entry)
 
 
 if __name__ == "__main__":
